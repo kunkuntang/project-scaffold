@@ -1,0 +1,6 @@
+{
+  "dependencies": {
+    "@nestjs/cli": "^12.0.11",
+    "@tarojs/cli": "^4.3.2"
+  }
+}

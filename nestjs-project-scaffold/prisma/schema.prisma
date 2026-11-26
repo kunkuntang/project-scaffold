@@ -1,0 +1,59 @@
+generator client {
+  provider = "prisma-client"
+  output = "../src/generated/prisma"
+  moduleFormat = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+enum Gender {
+  UNKNOWN
+  MALE
+  FEMALE
+  OTHER
+}
+
+enum AccountStatus {
+  ACTIVE
+  DISABLED
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+model User {
+  id                  String        @id @default(uuid()) @db.VarChar(36)
+  name                String?       @db.VarChar(100)
+  gender              Gender        @default(UNKNOWN)
+  age                 Int?          @db.UnsignedTinyInt
+  phone               String?       @unique @db.VarChar(20)
+  email               String?       @unique @db.VarChar(254)
+  passwordHash        String        @db.VarChar(255)
+  status              AccountStatus @default(ACTIVE)
+  role                Role          @default(USER)
+  failedLoginAttempts Int           @default(0)
+  lockedUntil         DateTime?     @db.DateTime(3)
+  tokenVersion        Int           @default(0)
+  createdAt           DateTime      @default(now()) @db.DateTime(3)
+  updatedAt           DateTime      @updatedAt @db.DateTime(3)
+  passwordResetTokens PasswordResetToken[]
+
+  @@map("users")
+}
+
+model PasswordResetToken {
+  id        String   @id @default(uuid()) @db.VarChar(36)
+  tokenHash String   @unique @db.Char(64)
+  userId    String   @db.VarChar(36)
+  expiresAt DateTime @db.DateTime(3)
+  createdAt DateTime @default(now()) @db.DateTime(3)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("password_reset_tokens")
+}
